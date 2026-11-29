@@ -18,7 +18,7 @@ const safeUrl=u=>/^https?:\/\//i.test(u||"");
 const LIVE=!!(SUPABASE_URL&&SUPABASE_KEY&&window.supabase);
 const sb=LIVE?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 const LS={get:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v===null?d:v}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let P=[],prodErr="",saved=new Set(),cat="All",cart={},cur=null,editId=null,atab="orders";
+let P=[],prodErr="",saved=new Set(),cat="All",cart={},curId=null,editId=null,atab="orders";
 let user=null,notice="",mode="in";
 const STATUS=["Received","Confirmed","Ready for pick-up","Collected"];
 const byId=id=>P.find(p=>p.id===id);
@@ -64,25 +64,36 @@ $("count").textContent=n;$("total").textContent=fmt(t);
 $("items").innerHTML=ids.length?ids.map(i=>`<div class="row"><div><div>${esc(byId(+i).name)}</div><div class="qty"><button data-d="-1" data-id="${i}" aria-label="Remove one">−</button>${cart[i]}<button data-d="1" data-id="${i}" aria-label="Add one">+</button></div></div><div>${fmt(cart[i]*byId(+i).price)}</div></div>`).join(""):'<p class="empty">Your bag is empty. Add something from the shop.</p>';
 }
 function renderShop(){chips();grid();sgrid();tiles();bag()}
-function refresh(){grid();sgrid();if($("pd").open)openProduct(cur)}
+function refresh(){grid();sgrid();if(!$("v-product").hidden)productView(curId)}
 function addToBag(id,btn){cart[id]=(cart[id]||0)+1;bag();if(btn){const t=btn.textContent;btn.textContent="Added";setTimeout(()=>{btn.textContent=t},900)}}
 async function toggleSave(id){const on=!saved.has(id);try{await API.savedToggle(id,on);if(on)saved.add(id);else saved.delete(id)}catch(e){alert("Could not update saved items: "+e.message);return}refresh()}
-function bindCards(el){el.onclick=e=>{const h=e.target.closest("[data-heart]");if(h){toggleSave(+h.dataset.heart);return}const a=e.target.closest("[data-add]");if(a){addToBag(+a.dataset.add,a);return}const o=e.target.closest("[data-open]");if(o)openProduct(+o.dataset.open)}}
-function openProduct(id){const p=byId(id);if(!p)return;cur=id;
-$("pdc").innerHTML=`<button class="x" id="pdx">Close</button>${art(p)}<div class="cat">${esc(p.cat)}</div><h3 style="font-size:26px;margin:2px 0 6px;letter-spacing:-.02em">${esc(p.name)}</h3><div class="price" style="font-size:20px">${fmt(p.price)}</div><p class="pdesc">${esc(p.desc||"")}</p><p class="note" style="margin:0 0 16px">${p.stock?"In stock.":"Currently out of stock."} Need full specifications? <a class="link" target="_blank" rel="noopener" href="${wa("Hello Weng Gadgets, I’d like more details on "+p.name+".")}">Ask us on WhatsApp</a>.</p><div class="crow">${addBtn(p)}${heart(p.id)}</div>`;
-$("pdx").onclick=()=>$("pd").close();if(!$("pd").open)$("pd").showModal()}
+function cardClick(e){const h=e.target.closest("[data-heart]");if(h){toggleSave(+h.dataset.heart);return}const a=e.target.closest("[data-add]");if(a){addToBag(+a.dataset.add,a);return}const o=e.target.closest("[data-open]");if(o)location.hash="product-"+o.dataset.open}
+function bindCards(el){el.onclick=cardClick}
+function related(p){const d=x=>Math.abs(x.price-p.price);
+const same=P.filter(x=>x.cat===p.cat&&x.id!==p.id).sort((a,b)=>d(a)-d(b));
+const rest=P.filter(x=>x.cat!==p.cat&&x.stock).sort((a,b)=>d(a)-d(b));
+return[...same,...rest].slice(0,4)}
+function productView(id){curId=id;const el=$("productv"),p=byId(id);
+if(!p){el.innerHTML='<p style="padding:72px 0 16px">This product could not be found.</p><a class="btn" href="#shop">Back to shop</a>';return}
+document.title=p.name+" — Weng Gadgets";
+const rel=related(p);
+el.innerHTML=`<nav class="crumbs" aria-label="Breadcrumb"><a href="#shop" data-c="All">Shop</a> › <a href="#shop" data-c="${esc(p.cat)}">${esc(p.cat)}</a> › ${esc(p.name)}</nav>
+<div class="pp"><div class="big">${art(p)}</div><div><div class="cat">${esc(p.cat)}</div><h1>${esc(p.name)}</h1><div class="price">${fmt(p.price)}</div><p class="ppdesc">${esc(p.desc||"")}</p><div class="pbuy">${addBtn(p)}${heart(p.id)}</div><ul class="facts"><li>${p.stock?"In stock":"Currently out of stock"}</li><li>Pick up at itel Home Gulu, opposite Gulu Main Market</li><li>Need full specifications? <a class="link" target="_blank" rel="noopener" href="${wa("Hello Weng Gadgets, I’d like more details on "+p.name+".")}">Ask us on WhatsApp</a></li></ul></div></div>
+${rel.length?`<h2>You may also like</h2><div class="grid">${rel.map(card).join("")}</div>`:""}`}
 
 const hi=wa("Hello Weng Gadgets, I have a question.");
 $("wa2").href=hi;$("wa3").href=hi;
-bindCards($("grid"));bindCards($("sgrid"));bindCards($("pdc"));
-$("pd").onclick=e=>{if(e.target===$("pd"))$("pd").close()};
+bindCards($("grid"));bindCards($("sgrid"));
+$("productv").onclick=e=>{const c=e.target.closest("a[data-c]");if(c){cat=c.dataset.c;chips();grid();return}cardClick(e)};
 $("chips").onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;chips();grid()}};
 $("items").onclick=e=>{const i=e.target.dataset.id;if(i===undefined)return;cart[i]+=+e.target.dataset.d;if(cart[i]<1)delete cart[i];bag()};
 $("close").onclick=()=>$("dlg").close();
 $("dlg").onclick=e=>{if(e.target===$("dlg"))$("dlg").close()};
 $("tiles").onclick=e=>{const t=e.target.closest(".tile");if(t){cat=t.dataset.c;chips();grid()}};
-const SL=[["Phones","Smartphones","Stay connected with cutting-edge smartphones."],["Wearables","Wearable tech","Track your fitness and health with smart wearables."]];let si=0;
-function slide(){const[c,t,d]=SL[si];$("slides").innerHTML=`<div class="art" aria-hidden="true">${iconFor(c)}</div><h3>${t}</h3><p>${d}</p><a class="btn" href="#shop" data-c="${c}">Shop ${t.toLowerCase()}</a><div class="pn"><button data-s="-1">Previous</button><button data-s="1">Next</button></div>`}
+const SL=[["Phones","Smartphones","Stay connected with cutting-edge smartphones.","images/vistatab-32-banner.jpg"],["Wearables","Wearable tech","Track your fitness and health with smart wearables."]];let si=0;
+function slide(){const[c,t,d,im]=SL[si],el=$("slides");
+el.className="slides"+(im?" has-img":"");im?el.style.setProperty("--img",`url(${im})`):el.style.removeProperty("--img");
+el.innerHTML=`${im?"":`<div class="art" aria-hidden="true">${iconFor(c)}</div>`}<h3>${t}</h3><p>${d}</p><a class="btn" href="#shop" data-c="${c}">Shop ${t.toLowerCase()}</a><div class="pn"><button data-s="-1">Previous</button><button data-s="1">Next</button></div>`}
 $("slides").onclick=e=>{const d=e.target.dataset.s,c=e.target.dataset.c;if(d){si=(si+ +d+SL.length)%SL.length;slide()}if(c){cat=c;chips();grid()}};
 const PG={support:["Support","Questions about an order, pick-up or a product? Message us on WhatsApp on 0742 433 680 or email wenggadgets@gmail.com. We are open 8:00 am to 6:00 pm."],privacy:["Privacy policy","We only use the details you send us, such as your name and order, to process your order. We do not sell your information. This text is a placeholder; replace it with your final policy."],terms:["Terms &amp; conditions","Prices are indicative and confirmed on WhatsApp before payment. Orders are collected at itel Home Gulu, opposite Gulu Main Market. This text is a placeholder; replace it with your final terms."]};
 
@@ -147,11 +158,12 @@ $("open").onclick=()=>{$("placed").innerHTML="";$("dlg").showModal()};
 
 /* ---------- routing ---------- */
 async function route(){const h=location.hash.slice(1)||"home";
-const V={shop:"shop",saved:"saved",about:"about",account:"account",orders:"orders",admin:"admin"};const v=V[h]||(PG[h]?"page":"home");
-["home","shop","saved","about","account","orders","admin","page"].forEach(x=>$("v-"+x).hidden=x!==v);
+const V={shop:"shop",saved:"saved",about:"about",account:"account",orders:"orders",admin:"admin"};const pm=/^product-(\d+)$/.exec(h);const v=pm?"product":V[h]||(PG[h]?"page":"home");
+document.title="Weng Gadgets — itel Home Gulu";
+["home","shop","product","saved","about","account","orders","admin","page"].forEach(x=>$("v-"+x).hidden=x!==v);
 if(v==="page")$("page").innerHTML=`<h2>${PG[h][0]}</h2><p>${PG[h][1]}</p><a class="btn" href="${hi}">Message us on WhatsApp</a>`;
 const el=v==="home"&&h!=="home"&&document.getElementById(h);el?el.scrollIntoView():scrollTo(0,0);
-if(v==="saved")sgrid();if(v==="account")acctView();if(v==="orders")await ordersView();if(v==="admin")await adminView()}
+if(v==="product")productView(+pm[1]);if(v==="saved")sgrid();if(v==="account")acctView();if(v==="orders")await ordersView();if(v==="admin")await adminView()}
 addEventListener("hashchange",route);
 slide();bag();
 (async()=>{await API.init();try{P=await API.products()}catch(e){prodErr=e.message}await afterAuth();navUser();renderShop();route()})();
