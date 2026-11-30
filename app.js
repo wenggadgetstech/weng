@@ -156,6 +156,18 @@ $("place").disabled=false};
 $("placed").onclick=e=>{if(e.target.closest("a.ghost"))$("dlg").close()};
 $("open").onclick=()=>{$("placed").innerHTML="";$("dlg").showModal()};
 
+/* ---------- theme and WhatsApp toggles ---------- */
+const SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>';
+const MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+const sysDark=matchMedia("(prefers-color-scheme: dark)");
+const effTheme=()=>document.documentElement.dataset.theme||(sysDark.matches?"dark":"light");
+function paintTheme(){const d=effTheme()==="dark";$("theme").innerHTML=d?SUN:MOON;$("theme").setAttribute("aria-label",d?"Switch to light mode":"Switch to dark mode")}
+$("theme").onclick=()=>{const n=effTheme()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("wg_theme",n)}catch(e){}paintTheme()};
+sysDark.addEventListener("change",paintTheme);paintTheme();
+$("watoggle").onclick=()=>{const p=$("wapanel"),open=p.hidden;p.hidden=!open;$("watoggle").setAttribute("aria-expanded",String(open));$("watoggle").textContent=open?"Close":"WhatsApp"};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("wapanel").hidden)$("watoggle").click()});
+document.addEventListener("click",e=>{if(!$("wapanel").hidden&&!e.target.closest(".wa-wrap"))$("watoggle").click()});
+
 /* ---------- routing ---------- */
 async function route(){const h=location.hash.slice(1)||"home";
 const V={shop:"shop",saved:"saved",about:"about",account:"account",orders:"orders",admin:"admin"};const pm=/^product-(\d+)$/.exec(h);const v=pm?"product":V[h]||(PG[h]?"page":"home");
