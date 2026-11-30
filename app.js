@@ -90,11 +90,32 @@ $("items").onclick=e=>{const i=e.target.dataset.id;if(i===undefined)return;cart[
 $("close").onclick=()=>$("dlg").close();
 $("dlg").onclick=e=>{if(e.target===$("dlg"))$("dlg").close()};
 $("tiles").onclick=e=>{const t=e.target.closest(".tile");if(t){cat=t.dataset.c;chips();grid()}};
-const SL=[["Phones","Smartphones","Stay connected with cutting-edge smartphones.","images/vistatab-32-banner.jpg"],["Wearables","Wearable tech","Track your fitness and health with smart wearables."]];let si=0;
-function slide(){const[c,t,d,im]=SL[si],el=$("slides");
-el.className="slides"+(im?" has-img":"");im?el.style.setProperty("--img",`url(${im})`):el.style.removeProperty("--img");
-el.innerHTML=`${im?"":`<div class="art" aria-hidden="true">${iconFor(c)}</div>`}<h3>${t}</h3><p>${d}</p><a class="btn" href="#shop" data-c="${c}">Shop ${t.toLowerCase()}</a><div class="pn"><button data-s="-1">Previous</button><button data-s="1">Next</button></div>`}
-$("slides").onclick=e=>{const d=e.target.dataset.s,c=e.target.dataset.c;if(d){si=(si+ +d+SL.length)%SL.length;slide()}if(c){cat=c;chips();grid()}};
+const OR="https://cdn-img.oraimo.com/";
+const SL=[
+{c:"Phones",t:"Smartphones",d:"Stay connected with everyday itel smartphones.",img:"https://www.itel-life.com/fileadmin/assets/img/plp/A300_/Spec_A300__Midnight_black.png"},
+{c:"Tablets",t:"Tablets",d:"Big screens for streaming, study and video calls.",img:"images/vistatab-32-banner.jpg",banner:true},
+{c:"Audio",t:"Audio",d:"Earbuds, headphones and speakers for every day.",img:OR+"PK/product/2025/05/20/oraimo-BoomPop-Pro-OHP-917-wireless-headphones-GREY.png"},
+{c:"Power",t:"Power",d:"Power banks and chargers to keep you going.",img:OR+"NG/product/2024/08/14/OPB-727SQ.png"},
+{c:"Wearables",t:"Wearables",d:"Track your fitness and health with smart watches.",img:OR+"KE/product/2025/05/23/oraimo-watch-muse-OSW-831N-4.png"},
+{c:"Home appliances",t:"Home appliances",d:"Air fryers, fans, kettles and more for your home.",img:OR+"NG/product/2024/05/23/oraimo-air-fryer.png"},
+{c:"Personal care",t:"Personal care",d:"Clippers, trimmers and hair dryers for home grooming.",img:OR+"GH/product/2025/07/14/oraimo-Hair-Clipper-EasyCut-OCL-230-0.png"}
+];
+let si=0,timer=null;
+const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function slide(){const s=SL[si],el=$("slides");
+el.className="slides "+(s.banner?"has-img":"has-pic");
+if(s.banner)el.style.setProperty("--img",`url(${s.img})`);else el.style.removeProperty("--img");
+el.innerHTML=`<div class="stext"><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p><a class="btn" href="#shop" data-c="${esc(s.c)}">Shop ${esc(s.t.toLowerCase())}</a></div>${s.banner?"":`<div class="spic"><img src="${esc(s.img)}" alt="${esc(s.t)}" loading="lazy"></div>`}<div class="pn"><button data-s="-1" aria-label="Previous slide">Previous</button><span class="dots">${SL.map((x,i)=>`<button class="dot" data-i="${i}" aria-label="Slide ${i+1}: ${esc(x.t)}" aria-current="${i===si}"></button>`).join("")}</span><button data-s="1" aria-label="Next slide">Next</button></div>`;
+const im=el.querySelector(".spic img");if(im)im.addEventListener("error",()=>{el.querySelector(".spic").innerHTML=`<div class="art" aria-hidden="true">${iconFor(s.c)}</div>`})}
+function stop(){clearInterval(timer);timer=null;$("slides").setAttribute("aria-live","polite")}
+function play(){stop();if(reduceMotion||document.hidden)return;$("slides").setAttribute("aria-live","off");timer=setInterval(()=>{si=(si+1)%SL.length;slide()},5500)}
+$("slides").onclick=e=>{const b=e.target.closest("[data-s],[data-i],[data-c]");if(!b)return;
+if(b.dataset.c){cat=b.dataset.c;chips();grid();return}
+si=b.dataset.i!==undefined?+b.dataset.i:(si+ +b.dataset.s+SL.length)%SL.length;slide();
+const f=$("slides").querySelector(b.dataset.i!==undefined?`[data-i="${si}"]`:`[data-s="${b.dataset.s}"]`);if(f)f.focus()};
+$("slides").addEventListener("mouseenter",stop);$("slides").addEventListener("mouseleave",play);
+$("slides").addEventListener("focusin",stop);$("slides").addEventListener("focusout",play);
+document.addEventListener("visibilitychange",()=>document.hidden?stop():play());
 const PG={support:["Support","Questions about an order, pick-up or a product? Message us on WhatsApp on 0742 433 680 or email wenggadgets@gmail.com. We are open 8:00 am to 6:00 pm."],privacy:["Privacy policy","We only use the details you send us, such as your name and order, to process your order. We do not sell your information. This text is a placeholder; replace it with your final policy."],terms:["Terms &amp; conditions","Prices are indicative and confirmed on WhatsApp before payment. Orders are collected at itel Home Gulu, opposite Gulu Main Market. This text is a placeholder; replace it with your final terms."]};
 
 /* ---------- account ---------- */
@@ -177,5 +198,5 @@ if(v==="page")$("page").innerHTML=`<h2>${PG[h][0]}</h2><p>${PG[h][1]}</p><a clas
 const el=v==="home"&&h!=="home"&&document.getElementById(h);el?el.scrollIntoView():scrollTo(0,0);
 if(v==="product")productView(+pm[1]);if(v==="saved")sgrid();if(v==="account")acctView();if(v==="orders")await ordersView();if(v==="admin")await adminView()}
 addEventListener("hashchange",route);
-slide();bag();
+slide();play();bag();
 (async()=>{await API.init();try{P=await API.products()}catch(e){prodErr=e.message}await afterAuth();navUser();renderShop();route()})();
