@@ -191,6 +191,8 @@ textarea{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1px
 .thumb .tb{display:flex;justify-content:space-between;margin-top:4px}
 .mini{font-size:13px;padding:2px 8px;border-radius:8px;background:var(--bg2)}.mini:disabled{opacity:.35;cursor:default}
 .addlink{display:flex;gap:8px}.addlink input{flex:1}
+html:not([data-v="home"]) #v-home{display:none}
+html[data-v="shop"] #v-shop[hidden],html[data-v="product"] #v-product[hidden],html[data-v="saved"] #v-saved[hidden],html[data-v="about"] #v-about[hidden],html[data-v="account"] #v-account[hidden],html[data-v="orders"] #v-orders[hidden],html[data-v="admin"] #v-admin[hidden],html[data-v="page"] #v-page[hidden]{display:block!important}
 @media (prefers-reduced-motion:reduce){.rail{scroll-behavior:auto}}
 @media (prefers-reduced-motion:reduce){.dot{transition:none}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

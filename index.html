@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Weng Gadgets — itel Home Gulu</title>
+<script>(function(){var h=location.hash.slice(1),v="home";if(/^product-\d+$/.test(h))v="product";else if(/^(shop|saved|about|account|orders|admin)$/.test(h))v=h;else if(/^(support|privacy|terms)$/.test(h))v="page";document.documentElement.dataset.v=v})()</script>
 <script>try{var t=localStorage.getItem("wg_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="favicon.ico?v=2" sizes="48x48">
 <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
@@ -55,10 +56,10 @@
 <main id="v-shop" hidden><section class="shop"><div class="wrap">
 <h2>Shop</h2>
 <div class="chips" id="chips" role="group" aria-label="Categories"></div>
-<div class="grid" id="grid"></div>
+<div class="grid" id="grid"><p>Loading products…</p></div>
 <p class="note">Prices are indicative and may change. We confirm the final price and stock on WhatsApp before you pay.</p>
 </div></section></main>
-<main id="v-product" hidden><div class="wrap" id="productv"></div></main>
+<main id="v-product" hidden><div class="wrap" id="productv"><p class="note" style="padding:72px 0">Loading…</p></div></main>
 <main id="v-saved" hidden><section class="shop"><div class="wrap"><div id="snav"></div><h2>Saved for later</h2><div id="sgate"></div><div class="grid" id="sgrid"></div></div></section></main>
 <main id="v-about" hidden><div class="wrap page abt" style="max-width:760px">
 <h2>About Weng Gadgets</h2>
@@ -73,9 +74,9 @@
 <p>itel Home Gulu, opposite Gulu Main Market.<br>Open 8:00 am to 6:00 pm.<br>WhatsApp 0742 433 680 · wenggadgets@gmail.com</p>
 <p style="margin-top:28px"><a class="btn" href="#shop">Shop now</a></p>
 </div></main>
-<main id="v-account" hidden><div class="wrap page" id="account"></div></main>
-<main id="v-orders" hidden><div class="wrap page" style="max-width:820px" id="ordersv"></div></main>
-<main id="v-admin" hidden><div class="wrap page" style="max-width:960px" id="adminv"></div></main>
+<main id="v-account" hidden><div class="wrap page" id="account"><p class="note">Loading…</p></div></main>
+<main id="v-orders" hidden><div class="wrap page" style="max-width:820px" id="ordersv"><p class="note">Loading…</p></div></main>
+<main id="v-admin" hidden><div class="wrap page" style="max-width:960px" id="adminv"><p class="note">Loading…</p></div></main>
 <main id="v-page" hidden><div class="wrap page" id="page"></div></main>
 
 <footer><div class="flinks"><a href="#about">About us</a><a href="#shop">Our products</a><a href="#privacy">Privacy policy</a><a href="#terms">Terms &amp; conditions</a><a href="#support">Support</a></div>© 2026 Weng Gadgets. Products by itel. Pick up at itel Home Gulu, opposite Gulu Main Market.</footer>

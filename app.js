@@ -263,13 +263,23 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("wapanel").hidden)$("wato
 document.addEventListener("click",e=>{if(!$("wapanel").hidden&&!e.target.closest(".wa-wrap"))$("watoggle").click()});
 
 /* ---------- routing ---------- */
+let firstRoute=true;
+try{history.scrollRestoration="manual"}catch(e){}
+const SCROLL_KEY="wg_scroll";
+function saveScroll(){try{sessionStorage.setItem(SCROLL_KEY,JSON.stringify({h:location.hash,y:Math.round(scrollY)}))}catch(e){}}
+function savedScroll(){try{const s=JSON.parse(sessionStorage.getItem(SCROLL_KEY)||"null");return s&&s.h===location.hash?s.y:null}catch(e){return null}}
+let scrollTimer=null;
+addEventListener("scroll",()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(saveScroll,150)},{passive:true});
+addEventListener("pagehide",saveScroll);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)saveScroll()});
 async function route(){const h=location.hash.slice(1)||"home";
 const V={shop:"shop",saved:"saved",about:"about",account:"account",orders:"orders",admin:"admin"};const pm=/^product-(\d+)$/.exec(h);const v=pm?"product":V[h]||(PG[h]?"page":"home");
-document.title="Weng Gadgets — itel Home Gulu";
+document.title="Weng Gadgets — itel Home Gulu";document.documentElement.dataset.v=v;
 ["home","shop","product","saved","about","account","orders","admin","page"].forEach(x=>$("v-"+x).hidden=x!==v);
 if(v==="page")$("page").innerHTML=`<h2>${PG[h][0]}</h2><p>${PG[h][1]}</p><a class="btn" href="${hi}">Message us on WhatsApp</a>`;
-const el=v==="home"&&h!=="home"&&document.getElementById(h);el?el.scrollIntoView():scrollTo(0,0);
-if(v==="product")productView(+pm[1]);if(v==="saved")savedView();if(v==="account")acctView();if(v==="orders")await ordersView();if(v==="admin")await adminView()}
+if(v==="product")productView(+pm[1]);if(v==="saved")savedView();if(v==="account")acctView();if(v==="orders")await ordersView();if(v==="admin")await adminView();
+if(firstRoute){firstRoute=false;const y=savedScroll();if(y!==null){scrollTo(0,y);return}}
+const el=v==="home"&&h!=="home"&&document.getElementById(h);el?el.scrollIntoView():scrollTo(0,0)}
 addEventListener("hashchange",route);
 slide();play();bag();
 (async()=>{await API.init();try{P=await API.products()}catch(e){prodErr=e.message}await afterAuth();try{rank=await API.rankings()}catch(e){}navUser();renderShop();route()})();
