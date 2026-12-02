@@ -104,7 +104,10 @@
 <label>Category<input name="pcat" list="cats" required></label><datalist id="cats"></datalist>
 <label>Price (UGX)<input name="pprice" type="number" min="0" step="1000" required></label>
 <label>Description<textarea name="pdesc" rows="4"></textarea></label>
-<label>Image link (optional)<input name="pimg" type="url" placeholder="https://…"></label>
+<div class="field"><span class="flabel">Pictures (up to 8, the first is the main one)</span>
+<div class="imgs" id="imgs" aria-live="polite"></div>
+<div class="oh"><button type="button" class="btn ghost" id="pupbtn">Upload pictures</button><input id="pfile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple hidden aria-label="Choose pictures"><span class="note" id="pupmsg" role="status" style="margin:0"></span></div>
+<div class="addlink"><input id="plink" type="url" placeholder="Or paste a picture link (https://…)" aria-label="Picture link"><button type="button" class="btn ghost" id="paddlink">Add</button></div></div>
 <label class="chk"><input name="pstock" type="checkbox"> In stock</label>
 <label class="chk"><input name="pfeat" type="checkbox"> Feature as a best seller pick</label>
 <p id="peerr" role="alert" style="color:var(--brand);margin:0"></p>

@@ -15,6 +15,20 @@ const fmt=n=>"UGX "+Number(n).toLocaleString("en-UG");
 const $=id=>document.getElementById(id);
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https?:\/\//i.test(u||"");
+const okImg=u=>safeUrl(u)||/^data:image\/(png|jpe?g|webp|gif|avif);base64,/i.test(u||"");
+const normP=p=>{const im=(Array.isArray(p.images)&&p.images.length?p.images:(p.img?[p.img]:[])).filter(Boolean);return{...p,images:im,img:im[0]||""}};
+const MAXIMG=8;
+async function shrink(file,max){
+if(!/^image\/(jpeg|png|webp|gif|avif)$/.test(file.type))throw new Error("Use JPG, PNG or WebP pictures ("+file.name+" was skipped).");
+let bmp;try{bmp=await createImageBitmap(file)}catch(e){throw new Error("Could not read "+file.name+".")}
+const k=Math.min(1,max/Math.max(bmp.width,bmp.height)),w=Math.max(1,Math.round(bmp.width*k)),h=Math.max(1,Math.round(bmp.height*k));
+const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(bmp,0,0,w,h);
+const toBlob=(t,q)=>new Promise(r=>c.toBlob(r,t,q));
+let b=await toBlob("image/webp",.85);
+if(!b||b.type!=="image/webp")b=await toBlob(file.type==="image/png"?"image/png":"image/jpeg",.85);
+if(!b)throw new Error("Could not prepare "+file.name+".");
+return b}
+const blobToUrl=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error("Could not read the picture."));r.readAsDataURL(b)});
 const LIVE=!!(SUPABASE_URL&&SUPABASE_KEY&&window.supabase);
 const sb=LIVE?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 const LS={get:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v===null?d:v}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -22,7 +36,7 @@ let P=[],prodErr="",saved=new Set(),cat="All",cart={},curId=null,editId=null,ata
 let user=null,notice="",mode="in",back="",pendingSave=null,rank={best:new Map(),pop:new Map()},rkind="best";
 const STATUS=["Received","Confirmed","Ready for pick-up","Collected"];
 const byId=id=>P.find(p=>p.id===id);
-const fromRow=r=>({id:r.id,cat:r.category,name:r.name,price:Number(r.price_ugx),desc:r.description||"",img:r.image_url||"",stock:r.in_stock,featured:!!r.featured});
+const fromRow=r=>normP({id:r.id,cat:r.category,name:r.name,price:Number(r.price_ugx),desc:r.description||"",img:r.image_url||"",images:Array.isArray(r.images)?r.images:[],stock:r.in_stock,featured:!!r.featured});
 const must=({data,error})=>{if(error)throw error;if(!data||!data.length)throw new Error("Nothing was saved. Make sure you are signed in as the admin.")};
 
 const API={
@@ -33,13 +47,19 @@ async signUp(name,email,pw){if(LIVE){const{data,error}=await sb.auth.signUp({ema
 async signIn(email,pw){if(LIVE){const{data,error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error;await API.load(data.user)}else API.demo(email,pw)},
 async signOut(){if(LIVE)await sb.auth.signOut();LS.set("wg_session",null);user=null},
 async products(){if(LIVE){const{data,error}=await sb.from("products").select("*").order("id");if(error)throw error;return data.map(fromRow)}
-let l=LS.get("wg_products_v3",null);if(!l){l=DEFAULTS.map((d,i)=>({id:i+1,cat:d[0],name:d[1],price:d[2],desc:d[3],img:d[4]||"",stock:true,featured:!!d[5]}));LS.set("wg_products_v3",l)}return l},
-async saveProduct(p){if(LIVE){const row={name:p.name,category:p.cat,price_ugx:p.price,description:p.desc,image_url:p.img||null,in_stock:p.stock,featured:!!p.featured};
+let l=LS.get("wg_products_v3",null);if(!l){l=DEFAULTS.map((d,i)=>({id:i+1,cat:d[0],name:d[1],price:d[2],desc:d[3],img:d[4]||"",images:d[4]?[d[4]]:[],stock:true,featured:!!d[5]}));LS.set("wg_products_v3",l)}return l.map(normP)},
+async saveProduct(p){if(LIVE){const row={name:p.name,category:p.cat,price_ugx:p.price,description:p.desc,image_url:(p.images&&p.images[0])||null,images:p.images||[],in_stock:p.stock,featured:!!p.featured};
 const run=r=>p.id?sb.from("products").update(r).eq("id",p.id).select():sb.from("products").insert(r).select();
 let res=await run(row);
-if(res.error&&/featured/i.test(res.error.message||"")){delete row.featured;res=await run(row);must(res);throw new Error("Saved, but the Best seller option needs supabase-bestsellers.sql to be run in Supabase first.")}
+if(res.error&&/featured|images/i.test(res.error.message||"")){delete row.featured;delete row.images;res=await run(row);must(res);throw new Error("Saved, but the best seller pick and the extra pictures were not stored. Run supabase-images.sql and supabase-bestsellers.sql in Supabase first.")}
 must(res)}
-else{const l=LS.get("wg_products_v3",[]);if(p.id){const i=l.findIndex(x=>x.id===p.id);if(i>-1)l[i]=p}else{p.id=l.reduce((m,x)=>Math.max(m,x.id),0)+1;l.push(p)}LS.set("wg_products_v3",l)}},
+else{const l=LS.get("wg_products_v3",[]);if(p.id){const i=l.findIndex(x=>x.id===p.id);if(i>-1)l[i]=p}else{p.id=l.reduce((m,x)=>Math.max(m,x.id),0)+1;l.push(p)}try{localStorage.setItem("wg_products_v3",JSON.stringify(l))}catch(e){throw new Error("Browser storage is full. Use fewer or smaller pictures in demo mode.")}}},
+async uploadImage(file){const blob=await shrink(file,LIVE?1400:800);
+if(!LIVE)return await blobToUrl(blob);
+const ext=blob.type==="image/webp"?"webp":blob.type==="image/png"?"png":"jpg",path=Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+const{error}=await sb.storage.from("product-images").upload(path,blob,{contentType:blob.type,cacheControl:"31536000"});
+if(error)throw new Error(/bucket/i.test(error.message)?"The picture storage is not set up yet. Run supabase-images.sql in Supabase first.":error.message);
+return sb.storage.from("product-images").getPublicUrl(path).data.publicUrl},
 async deleteProduct(id){if(LIVE)must(await sb.from("products").delete().eq("id",id).select());else LS.set("wg_products_v3",LS.get("wg_products_v3",[]).filter(x=>x.id!==id))},
 async savedLoad(){if(!user)return new Set();if(LIVE){const{data,error}=await sb.from("saved_products").select("product_id");if(error)throw error;return new Set(data.map(x=>x.product_id))}return new Set(LS.get("wg_saved_"+user.id,[]))},
 async savedToggle(id,on){if(LIVE){if(on){const{error}=await sb.from("saved_products").insert({user_id:user.id,product_id:id});if(error)throw error}else{const{error}=await sb.from("saved_products").delete().eq("user_id",user.id).eq("product_id",id);if(error)throw error}}else{const k="wg_saved_"+user.id,x=new Set(LS.get(k,[]));if(on)x.add(id);else x.delete(id);LS.set(k,[...x])}},
@@ -58,7 +78,7 @@ async setStatus(no,st){if(LIVE)must(await sb.from("orders").update({status:st}).
 async function afterAuth(){try{saved=await API.savedLoad()}catch(e){saved=new Set()}}
 
 /* ---------- shop ---------- */
-const art=p=>p.img&&safeUrl(p.img)?`<div class="art"><img src="${esc(p.img)}" alt="" loading="lazy"></div>`:`<div class="art" aria-hidden="true">${iconFor(p.cat)}</div>`;
+const art=p=>p.img&&okImg(p.img)?`<div class="art"><img src="${esc(p.img)}" alt="" loading="lazy"></div>`:`<div class="art" aria-hidden="true">${iconFor(p.cat)}</div>`;
 const heart=id=>{const on=saved.has(id);return `<button class="heart" data-heart="${id}" aria-pressed="${on}" aria-label="${on?"Remove from saved":"Save for later"}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.4-7 10-7 10z"/></svg></button>`};
 const addBtn=p=>`<button class="add" data-add="${p.id}"${p.stock?"":" disabled"}>${p.stock?"Add to bag":"Out of stock"}</button>`;
 const card=p=>`<article class="card" data-open="${p.id}">${art(p)}<div class="cat">${esc(p.cat)}</div><h3><button class="pname" data-open="${p.id}">${esc(p.name)}</button></h3><div class="price">${fmt(p.price)}</div><div class="crow">${addBtn(p)}${heart(p.id)}</div></article>`;
@@ -84,18 +104,27 @@ function related(p){const d=x=>Math.abs(x.price-p.price);
 const same=P.filter(x=>x.cat===p.cat&&x.id!==p.id).sort((a,b)=>d(a)-d(b));
 const rest=P.filter(x=>x.cat!==p.cat&&x.stock).sort((a,b)=>d(a)-d(b));
 return[...same,...rest].slice(0,4)}
-function productView(id){curId=id;const el=$("productv"),p=byId(id);
+let gi=0,galFor=null;
+function galHTML(p){const im=p.images.filter(okImg);if(!im.length)return `<div class="big">${art(p)}</div>`;
+gi=Math.min(gi,im.length-1);
+const nav=im.length>1?`<button class="gnav prev" data-gd="-1" aria-label="Previous picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="gnav next" data-gd="1" aria-label="Next picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`:"";
+return `<div class="big"><img class="gimg" src="${esc(im[gi])}" alt="${esc(p.name)}, picture ${gi+1} of ${im.length}">${nav}</div>${im.length>1?`<div class="thumbs" role="group" aria-label="Pictures of ${esc(p.name)}">${im.map((u,i)=>`<button class="th" data-g="${i}" aria-current="${i===gi}" aria-label="Show picture ${i+1}"><img src="${esc(u)}" alt=""></button>`).join("")}</div>`:""}`}
+function bindGalErr(){const g=$("gal");if(!g)return;const p=byId(curId);g.querySelectorAll("img").forEach(i=>i.addEventListener("error",()=>{if(i.classList.contains("gimg")){i.outerHTML=`<div class="art" aria-hidden="true">${iconFor(p.cat)}</div>`}else i.style.visibility="hidden"}))}
+function renderGal(p){$("gal").innerHTML=galHTML(p);bindGalErr()}
+function productView(id){if(galFor!==id){gi=0;galFor=id}curId=id;const el=$("productv"),p=byId(id);
 if(!p){el.innerHTML='<p style="padding:72px 0 16px">This product could not be found.</p><a class="btn" href="#shop">Back to shop</a>';return}
 document.title=p.name+" — Weng Gadgets";
 const rel=related(p);
 el.innerHTML=`<nav class="crumbs" aria-label="Breadcrumb"><a href="#shop" data-c="All">Shop</a> › <a href="#shop" data-c="${esc(p.cat)}">${esc(p.cat)}</a> › ${esc(p.name)}</nav>
-<div class="pp"><div class="big">${art(p)}</div><div><div class="cat">${esc(p.cat)}</div><h1>${esc(p.name)}</h1><div class="price">${fmt(p.price)}</div><p class="ppdesc">${esc(p.desc||"")}</p><div class="pbuy">${addBtn(p)}${heart(p.id)}</div><ul class="facts"><li>${p.stock?"In stock":"Currently out of stock"}</li><li>Pick up at itel Home Gulu, opposite Gulu Main Market</li><li>Need full specifications? <a class="link" target="_blank" rel="noopener" href="${wa("Hello Weng Gadgets, I’d like more details on "+p.name+".")}">Ask us on WhatsApp</a></li></ul></div></div>
-${rel.length?`<h2>You may also like</h2><div class="grid">${rel.map(card).join("")}</div>`:""}`}
+<div class="pp"><div class="gal" id="gal">${galHTML(p)}</div><div><div class="cat">${esc(p.cat)}</div><h1>${esc(p.name)}</h1><div class="price">${fmt(p.price)}</div><p class="ppdesc">${esc(p.desc||"")}</p><div class="pbuy">${addBtn(p)}${heart(p.id)}</div><ul class="facts"><li>${p.stock?"In stock":"Currently out of stock"}</li><li>Pick up at itel Home Gulu, opposite Gulu Main Market</li><li>Need full specifications? <a class="link" target="_blank" rel="noopener" href="${wa("Hello Weng Gadgets, I’d like more details on "+p.name+".")}">Ask us on WhatsApp</a></li></ul></div></div>
+${rel.length?`<h2>You may also like</h2><div class="grid">${rel.map(card).join("")}</div>`:""}`;bindGalErr()}
 
 const hi=wa("Hello Weng Gadgets, I have a question.");
 $("wa2").href=hi;$("wa3").href=hi;
 bindCards($("grid"));bindCards($("sgrid"));
-$("productv").onclick=e=>{const c=e.target.closest("a[data-c]");if(c){cat=c.dataset.c;chips();grid();return}cardClick(e)};
+const galStep=(g)=>{const p=byId(curId);if(!p)return;const n=p.images.filter(okImg).length;if(g.dataset.g!==undefined)gi=+g.dataset.g;else gi=(gi+ +g.dataset.gd+n)%n;renderGal(p)};
+$("productv").onclick=e=>{const c=e.target.closest("a[data-c]");if(c){cat=c.dataset.c;chips();grid();return}const g=e.target.closest("[data-g],[data-gd]");if(g){galStep(g);const f=g.dataset.g!==undefined?$("gal").querySelector(`[data-g="${gi}"]`):$("gal").querySelector(`[data-gd="${g.dataset.gd}"]`);if(f)f.focus();return}cardClick(e)};
+$("productv").addEventListener("keydown",e=>{if(!e.target.closest("#gal")||(e.key!=="ArrowLeft"&&e.key!=="ArrowRight"))return;const p=byId(curId);if(!p||p.images.filter(okImg).length<2)return;e.preventDefault();galStep({dataset:{gd:e.key==="ArrowLeft"?"-1":"1"}});const f=$("gal").querySelector(".gnav.next");if(f)f.focus()});
 $("chips").onclick=e=>{const c=e.target.dataset.c;if(c){cat=c;chips();grid()}};
 $("items").onclick=e=>{const i=e.target.dataset.id;if(i===undefined)return;cart[i]+=+e.target.dataset.d;if(cart[i]<1)delete cart[i];bag()};
 $("close").onclick=()=>$("dlg").close();
@@ -178,7 +207,7 @@ let body="";
 try{
 if(atab==="orders"){const os=await API.orders(true);const c=x=>os.filter(o=>o.status===x).length;
 body=`<div class="stats"><div><b>${os.length}</b>All</div>${STATUS.map(x=>`<div><b>${c(x)}</b>${x}</div>`).join("")}</div>`+(os.length?os.map(o=>ordCard(o,true)).join(""):"<p>No orders yet.</p>")}
-else body=`<p><button class="btn" id="padd">Add product</button></p>`+(P.length?P.map(p=>`<div class="row"><div><b>${esc(p.name)}</b><div class="note" style="margin:0">${esc(p.cat)} · ${fmt(p.price)}${p.stock?"":" · Out of stock"}${p.featured?" · Best seller pick":""}</div></div><div class="rowbtns"><button class="btn ghost" data-edit="${p.id}">Edit</button><button class="btn ghost danger" data-del="${p.id}" aria-label="Delete ${esc(p.name)}">Delete</button></div></div>`).join(""):"<p>No products yet.</p>")}
+else body=`<p><button class="btn" id="padd">Add product</button></p>`+(P.length?P.map(p=>`<div class="row"><div><b>${esc(p.name)}</b><div class="note" style="margin:0">${esc(p.cat)} · ${fmt(p.price)}${p.stock?"":" · Out of stock"}${p.featured?" · Best seller pick":""}${p.images.length>1?" · "+p.images.length+" pictures":""}</div></div><div class="rowbtns"><button class="btn ghost" data-edit="${p.id}">Edit</button><button class="btn ghost danger" data-del="${p.id}" aria-label="Delete ${esc(p.name)}">Delete</button></div></div>`).join(""):"<p>No products yet.</p>")}
 catch(e){body="<p>Could not load: "+esc(e.message)+"</p>"}
 el.innerHTML="<h2>Admin</h2>"+tabs+body+demoNote();
 el.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{atab=b.dataset.tab;adminView()});
@@ -186,12 +215,24 @@ el.querySelectorAll("select").forEach(sl=>sl.onchange=async()=>{try{await API.se
 el.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editor(+b.dataset.edit));
 el.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{const p=byId(+b.dataset.del);if(!p||!confirm('Delete "'+p.name+'"? This cannot be undone.'))return;b.disabled=true;try{await API.deleteProduct(p.id);P=await API.products();renderShop();adminView()}catch(x){alert("Could not delete: "+x.message);b.disabled=false}});
 const pa=$("padd");if(pa)pa.onclick=()=>editor(null)}
-function editor(id){const p=id?byId(id):{cat:"",name:"",price:"",desc:"",img:"",stock:true,featured:false};if(!p)return;editId=id;
-const E=$("pef").elements;E.pname.value=p.name;E.pcat.value=p.cat;E.pprice.value=p.price;E.pdesc.value=p.desc;E.pimg.value=p.img;E.pstock.checked=p.stock;E.pfeat.checked=!!p.featured;
+let editImgs=[],upBusy=false;
+const msg=t=>{$("pupmsg").textContent=t};
+function imgsUI(){$("imgs").innerHTML=editImgs.length?editImgs.map((u,i)=>`<div class="thumb">${okImg(u)?`<img src="${esc(u)}" alt="Picture ${i+1}">`:""}${i===0?'<span class="badge">Main</span>':""}<button type="button" class="rm" data-rm="${i}" aria-label="Remove picture ${i+1}">×</button><div class="tb"><button type="button" class="mini" data-mv="${i}:-1" aria-label="Move picture ${i+1} earlier"${i===0?" disabled":""}>←</button><button type="button" class="mini" data-mv="${i}:1" aria-label="Move picture ${i+1} later"${i===editImgs.length-1?" disabled":""}>→</button></div></div>`).join(""):'<p class="note" style="margin:0">No pictures yet. The first picture is the main one.</p>'}
+$("imgs").onclick=e=>{const r=e.target.closest("[data-rm]");if(r){editImgs.splice(+r.dataset.rm,1);imgsUI();return}const m=e.target.closest("[data-mv]");if(m){const[i,d]=m.dataset.mv.split(":").map(Number),j=i+d;if(j>=0&&j<editImgs.length){[editImgs[i],editImgs[j]]=[editImgs[j],editImgs[i]];imgsUI()}}};
+$("pupbtn").onclick=()=>$("pfile").click();
+$("pfile").onchange=async e=>{const files=[...e.target.files];e.target.value="";if(!files.length)return;
+const room=MAXIMG-editImgs.length;if(room<=0){msg("You can add up to "+MAXIMG+" pictures.");return}
+const list=files.slice(0,room);upBusy=true;let n=0;
+try{for(const f of list){msg("Preparing picture "+(++n)+" of "+list.length+"…");editImgs.push(await API.uploadImage(f));imgsUI()}msg(files.length>room?"Added "+room+". The limit is "+MAXIMG+" pictures.":"Added "+list.length+(list.length===1?" picture.":" pictures."))}
+catch(x){msg(x.message)}
+upBusy=false};
+$("paddlink").onclick=()=>{const u=$("plink").value.trim();if(!safeUrl(u)){msg("Paste a link that starts with https://");return}if(editImgs.length>=MAXIMG){msg("You can add up to "+MAXIMG+" pictures.");return}editImgs.push(u);$("plink").value="";imgsUI();msg("")};
+function editor(id){const p=id?byId(id):{cat:"",name:"",price:"",desc:"",img:"",images:[],stock:true,featured:false};if(!p)return;editId=id;
+const E=$("pef").elements;E.pname.value=p.name;E.pcat.value=p.cat;E.pprice.value=p.price;E.pdesc.value=p.desc;editImgs=[...(p.images||[])];imgsUI();msg("");E.pstock.checked=p.stock;E.pfeat.checked=!!p.featured;
 $("cats").innerHTML=[...new Set([...Object.keys(ICON).filter(k=>k!=="Other"),...P.map(x=>x.cat)])].map(c=>`<option value="${esc(c)}">`).join("");
 $("pet").textContent=id?"Edit product":"Add product";$("pedel").hidden=!id;$("peerr").textContent="";$("pe").showModal()}
-$("pef").onsubmit=async e=>{e.preventDefault();const E=e.target.elements;
-const p={id:editId,cat:E.pcat.value.trim(),name:E.pname.value.trim(),price:Math.round(+E.pprice.value),desc:E.pdesc.value.trim(),img:E.pimg.value.trim(),stock:E.pstock.checked,featured:E.pfeat.checked};
+$("pef").onsubmit=async e=>{e.preventDefault();if(upBusy){$("peerr").textContent="Wait for the pictures to finish uploading.";return}const E=e.target.elements;
+const p={id:editId,cat:E.pcat.value.trim(),name:E.pname.value.trim(),price:Math.round(+E.pprice.value),desc:E.pdesc.value.trim(),images:editImgs.slice(),img:editImgs[0]||"",stock:E.pstock.checked,featured:E.pfeat.checked};
 try{await API.saveProduct(p);$("pe").close();P=await API.products();renderShop();adminView()}catch(x){$("peerr").textContent=x.message}};
 $("pedel").onclick=async()=>{if(!confirm("Delete this product? This cannot be undone."))return;try{await API.deleteProduct(editId);$("pe").close();P=await API.products();renderShop();adminView()}catch(x){$("peerr").textContent=x.message}};
 $("pecancel").onclick=()=>$("pe").close();
