@@ -210,6 +210,84 @@ html[data-v="shop"] #v-shop[hidden],html[data-v="product"] #v-product[hidden],ht
 .slides.has-scene .pn button:not(.dot){background:#fff;color:#2a0a1e;border-color:#e6d6df}
 .slides.has-scene .pn .dot{background:rgba(42,10,30,.28)}.slides.has-scene .pn .dot[aria-current="true"]{background:var(--brand)}
 @media (max-width:720px){.slides.has-scene{padding:32px 20px 24px;min-height:0}.slides.has-scene h3,.slides.has-scene p{max-width:100%}.slides.has-scene .spic{position:relative;right:auto;top:auto;bottom:auto;width:100%;height:210px;margin:8px 0 12px}.slides.has-scene .pn{width:100%}}
+.abt2{padding-bottom:72px}
+.abt-hero{position:relative;overflow:hidden;margin-top:28px;border-radius:32px;padding:72px 48px;background:radial-gradient(circle at 85% 15%,color-mix(in srgb,var(--brand) 20%,transparent),transparent 55%),linear-gradient(135deg,color-mix(in srgb,var(--brand) 10%,var(--bg)),var(--bg2))}
+.abt-hero::after{content:"";position:absolute;right:-140px;top:-140px;width:500px;height:500px;border-radius:50%;border:2px solid color-mix(in srgb,var(--brand) 24%,transparent);box-shadow:0 0 0 60px color-mix(in srgb,var(--brand) 6%,transparent),0 0 0 120px color-mix(in srgb,var(--brand) 4%,transparent);pointer-events:none}
+.abt-hero>*{position:relative;z-index:1;max-width:620px}
+.eyebrow{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);background:var(--bg);padding:6px 14px;border-radius:99px;margin-bottom:18px}
+.abt-hero h1{font-size:clamp(34px,5.5vw,60px);line-height:1.05;letter-spacing:-.035em;margin:0 0 16px}
+.abt-hero p{font-size:19px;color:var(--mute);margin:0 0 28px}
+.abt-cta{display:flex;gap:12px;flex-wrap:wrap}
+.abt-cta .btn.ghost{border:1.5px solid var(--brand)}
+.abt-sec{margin-top:80px}.abt-sec>h2{margin:0 0 6px}.abt-sec>.lead{color:var(--mute);margin:0 0 24px;font-size:17px}
+.abt-split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.abt-split h2{font-size:clamp(26px,3.6vw,40px);margin:0;letter-spacing:-.03em;line-height:1.12}
+.abt-split p{font-size:18px;color:var(--mute);margin:0 0 16px}
+.brands{display:flex;gap:10px;flex-wrap:wrap}.brands span{padding:8px 20px;border-radius:99px;border:1.5px solid var(--brand);color:var(--brand);font-weight:700;font-size:15px}
+.steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+.step{position:relative;background:var(--bg2);border-radius:22px;padding:64px 22px 24px;counter-increment:s}
+.step::before{content:counter(s);position:absolute;top:20px;left:22px;width:34px;height:34px;border-radius:50%;background:var(--brand);color:var(--onbrand);display:grid;place-items:center;font-weight:700;font-size:15px}
+.step h3{margin:0 0 6px;font-size:18px}.step p{margin:0;font-size:14px;color:var(--mute)}
+.why{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.why>div{border:1px solid var(--line);border-radius:22px;padding:24px;transition:transform .2s,box-shadow .2s}
+.why>div:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(60,0,40,.1)}
+.ic{width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--brand) 13%,var(--bg));color:var(--brand);display:grid;place-items:center;flex-shrink:0}
+.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.why .ic{margin-bottom:14px}.why h3{margin:0 0 4px;font-size:17px}.why p{margin:0;font-size:14px;color:var(--mute)}
+.visit{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;background:var(--ink);color:var(--bg);border-radius:32px;padding:52px 48px;align-items:center}
+.visit h2{margin:0 0 10px;font-size:clamp(26px,3.6vw,40px);letter-spacing:-.03em}
+.visit p{margin:0 0 24px;opacity:.8;font-size:17px}
+.visit .btn{background:var(--bg);color:var(--ink)}.visit .btn.wabtn{background:#25d366;color:#04230f}
+.vlist{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.vlist li{display:flex;gap:14px;align-items:flex-start}
+.vlist .ic{background:color-mix(in srgb,var(--bg) 16%,transparent);color:var(--bg)}
+.vlist b{display:block;font-size:13px;font-weight:600;opacity:.7;margin-bottom:2px}
+.vlist span:not(.ic),.vlist a{font-size:16px}.vlist a{text-decoration:underline}
+@media (max-width:900px){.steps4,.why{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:720px){.abt-hero{padding:44px 24px;border-radius:24px}.abt-hero p{font-size:17px}.abt-sec{margin-top:56px}.abt-split{grid-template-columns:1fr;gap:20px}.steps4,.why{grid-template-columns:1fr}.visit{grid-template-columns:1fr;padding:32px 24px;border-radius:24px}}
+/* ===== gentle motion: transform and opacity only, all switched off for people who ask for reduced motion ===== */
+:root{--ease:cubic-bezier(.2,.7,.2,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(26px,16px)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.4)}100%{transform:scale(1)}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.4)}100%{transform:scale(1)}}
+@keyframes ring{0%{box-shadow:0 6px 20px rgba(0,0,0,.18),0 0 0 0 rgba(37,211,102,.5)}100%{box-shadow:0 6px 20px rgba(0,0,0,.18),0 0 0 18px rgba(37,211,102,0)}}
+@keyframes ringpulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.05);opacity:.75}}
+@media (prefers-reduced-motion:no-preference){
+.js .reveal{opacity:0;transform:translateY(16px);transition:opacity .5s var(--ease),transform .5s var(--ease);transition-delay:var(--d,0ms)}
+.js .reveal.in{opacity:1;transform:none}
+.hero{position:relative;overflow:hidden}.hero>*{position:relative;z-index:1}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none;animation:drift 14s ease-in-out infinite}
+.hero::before{width:420px;height:420px;left:-120px;top:-60px;background:radial-gradient(circle,color-mix(in srgb,var(--brand) 16%,transparent),transparent 68%)}
+.hero::after{width:480px;height:480px;right:-140px;bottom:-160px;background:radial-gradient(circle,color-mix(in srgb,var(--brand) 12%,transparent),transparent 68%);animation-delay:-6s}
+.hero h1{animation:fadeUp .7s var(--ease) backwards}.hero p{animation:fadeUp .7s .1s var(--ease) backwards}.hero .btn{animation:fadeUp .7s .2s var(--ease) backwards}
+main.enter{animation:fadeUp .35s var(--ease)}
+.slides .stext{animation:fadeUp .5s var(--ease)}.slides .spic{animation:fadeIn .6s var(--ease)}
+.slides.has-scene .spic{animation:fadeIn .6s var(--ease),floaty 6s ease-in-out .6s infinite}
+.abt-hero::after{animation:ringpulse 9s ease-in-out infinite}
+.wa-wrap .wa{animation:ring 2.4s ease-out 2s 3}
+.heart.pop svg{animation:pop .4s var(--ease)}
+#count.bump{animation:bump .35s var(--ease)}
+.nav .links a{position:relative}
+.nav .links a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;border-radius:2px;background:var(--brand);transform:scaleX(0);transform-origin:left;transition:transform .25s var(--ease)}
+.nav .links a:hover::after{transform:scaleX(1)}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+.card,.pcard,.tile{transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.card:not(.sk):hover,.tile:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(60,0,40,.12)}
+.pcard:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(60,0,40,.16)}
+.art img,.art svg{transition:transform .35s var(--ease)}
+.card:not(.sk):hover .art img,.card:not(.sk):hover .art svg,.pcard:hover .art img,.tile:hover .art svg{transform:scale(1.06)}
+.btn,.add,.cartbtn,.chip,.bag,.heart,.th{transition:transform .15s var(--ease),filter .15s,background .2s,color .2s}
+.btn:hover,.chip:hover,.bag:hover,.th:hover{transform:translateY(-1px)}
+.heart:hover{transform:scale(1.12)}
+.btn:active,.add:active,.cartbtn:active,.chip:active{transform:scale(.97)}
+.logo-svg{transition:transform .25s var(--ease)}.logo:hover .logo-svg{transform:scale(1.04) rotate(-1.5deg)}
+}
+.ver{margin-top:10px;font-size:11px;opacity:.55}
+@media (prefers-reduced-motion:reduce){.why>div{transition:none}.why>div:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){.sk .img,.sk .bar{animation:none}}
 @media (prefers-reduced-motion:reduce){.rail{scroll-behavior:auto}}
 @media (prefers-reduced-motion:reduce){.dot{transition:none}}
