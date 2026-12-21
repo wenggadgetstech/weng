@@ -322,6 +322,7 @@ main.enter{animation:fadeUp .35s var(--ease)}
 @media (prefers-reduced-motion:no-preference){.hero2 h1{animation:fadeUp .7s var(--ease) backwards}.hero2 p{animation:fadeUp .7s .1s var(--ease) backwards}.hero2 .abt-cta{animation:fadeUp .7s .2s var(--ease) backwards}.hv .hcard{animation:floaty2 7s ease-in-out infinite}.hv .h1{animation-delay:-2.4s}.hv .h2{animation-delay:-4.8s}.hero2::after{animation:ringpulse 9s ease-in-out infinite}}
 @media (max-width:900px){.tiles.catgrid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:720px){.hero2{grid-template-columns:1fr;padding:36px 22px 24px;border-radius:24px;gap:24px}.hero2 p{font-size:17px}.hv{height:300px}.home-sec{margin-top:48px}.brands2{grid-template-columns:1fr}.btile{min-height:170px;padding:24px}.btile .bimgs{width:44%}.tile.cat{min-height:160px;padding:16px}}
+.more-wrap{grid-column:1/-1;text-align:center;padding:12px 0 8px}
 @media (prefers-reduced-motion:reduce){.why>div{transition:none}.why>div:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){.sk .img,.sk .bar{animation:none}}
 @media (prefers-reduced-motion:reduce){.rail{scroll-behavior:auto}}

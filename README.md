@@ -21,3 +21,6 @@ Sign in as admin, open Admin, then Products to add, edit, hide (untick "In stock
 
 ## Speed
 `index.html` opens an early connection to your Supabase address (the `preconnect` line near the top). If you ever switch to a different Supabase project, update that address too.
+
+## Files
+`index.html`, `styles.css`, `app.js` and `config.js` are loaded on every visit. `banner.js` (the Tablets slide picture) and `demo-data.js` (sample products, only used when `config.js` is empty) are loaded separately, only when needed, so they keep the first load small. Upload all of them.
