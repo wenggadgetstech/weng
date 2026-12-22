@@ -322,7 +322,7 @@ document.addEventListener("click",e=>{if(!$("wapanel").hidden&&!e.target.closest
 const canAnimate=document.documentElement.classList.contains("js");
 const io=canAnimate?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);settle(e.target)}}),{rootMargin:"0px 0px -6% 0px",threshold:.04}):null;
 function settle(el){el.classList.add("in");setTimeout(()=>{el.classList.remove("reveal","in");el.style.removeProperty("--d")},900)}
-const REVEAL=".card:not(.sk),.btile,.tile,.ord,.abt-sec,.abt-hero,.rail-sec,.help,.pick,.slides";
+const REVEAL=".card:not(.sk),.btile,.tile,.ord,.abt-sec,.abt-hero,.rail-sec,.help,.help2,.pick,.slides";
 function autoReveal(animateVisible){if(!canAnimate)return;const seen=new Map();
 document.querySelectorAll(REVEAL).forEach(el=>{if(el.dataset.rv||!el.getClientRects().length)return;
 if(el.closest(".abt-sec")&&!el.matches(".abt-sec"))return;
