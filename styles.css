@@ -351,6 +351,22 @@ main.enter{animation:fadeUp .35s var(--ease)}
 .ccard .v.em{font-size:clamp(14.5px,4.1vw,18px);overflow-wrap:normal}
 @media (max-width:520px){.ccard .arrow{display:none}.ccard{padding:14px 16px;gap:14px}}
 @media (max-width:820px){.help2{grid-template-columns:1fr;padding:36px 22px;border-radius:24px;gap:28px;margin-top:48px}}
+/* ===== Shop by budget ===== */
+.eyebrow-l{display:block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin-bottom:8px}
+.budgets{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.bcard{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:8px;min-height:270px;padding:30px;border-radius:28px;background:var(--bg2);color:var(--ink)}
+.bcard::after{content:"";position:absolute;right:-70px;top:-70px;width:200px;height:200px;border-radius:50%;border:2px solid currentColor;opacity:.08;box-shadow:0 0 0 30px color-mix(in srgb,currentColor 0%,transparent);pointer-events:none}
+.bcard>*{position:relative;z-index:1}
+.bcard .bl{font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--brand)}
+.bcard .bp{font-size:clamp(28px,3.3vw,40px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-top:2px}
+.bcard .bd{font-size:16px;opacity:.85;max-width:20em}
+.bcard .cnt{font-size:13px;opacity:.65}
+.bcard .bs{margin-top:auto;padding-top:10px;font-weight:700;font-size:17px;display:inline-flex;gap:8px;align-items:center}
+.bcard .ar{transition:transform .2s var(--ease)}.bcard:hover .ar{transform:translateX(5px)}
+.bcard.b2{background:#2a0a1e;color:#fff}.bcard.b2 .bl{color:#f0a6cc}.bcard.b2 .bp{color:#f7c6df}
+.bcard.b3{background:linear-gradient(135deg,#7a004b,#a3135f);color:#fff}.bcard.b3 .bl{color:#ffd3e8}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.bcard{transition:transform .25s var(--ease),box-shadow .25s var(--ease)}.bcard:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(60,0,40,.18)}}
+@media (max-width:820px){.budgets{grid-template-columns:1fr}.bcard{min-height:200px;padding:26px}}
 @media (prefers-reduced-motion:reduce){.why>div{transition:none}.why>div:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){.sk .img,.sk .bar{animation:none}}
 @media (prefers-reduced-motion:reduce){.rail{scroll-behavior:auto}}

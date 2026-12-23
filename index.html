@@ -16,9 +16,9 @@
 <link rel="preconnect" href="https://agarqtkglngpsbmxukba.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn-img.oraimo.com">
 <link rel="dns-prefetch" href="https://www.itel-life.com">
-<link rel="stylesheet" href="styles.css?v=20261221a">
-<script defer src="config.js?v=20261221a"></script>
-<script defer src="app.js?v=20261221a"></script>
+<link rel="stylesheet" href="styles.css?v=20261222a">
+<script defer src="config.js?v=20261222a"></script>
+<script defer src="app.js?v=20261222a"></script>
 </head>
 <body>
 <nav><div class="nav">
@@ -56,6 +56,17 @@
 <div class="rail-wrap"><button class="rail-btn prev" id="rprev" aria-label="Previous products" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="rail" id="rail" tabindex="0" aria-label="Best selling and most popular products"><div class="pcard sk" aria-hidden="true"><div class="img"></div><div class="bar" style="width:40%"></div><div class="bar" style="width:75%"></div><div class="bar" style="width:55%"></div></div><div class="pcard sk" aria-hidden="true"><div class="img"></div><div class="bar" style="width:40%"></div><div class="bar" style="width:75%"></div><div class="bar" style="width:55%"></div></div><div class="pcard sk" aria-hidden="true"><div class="img"></div><div class="bar" style="width:40%"></div><div class="bar" style="width:75%"></div><div class="bar" style="width:55%"></div></div><div class="pcard sk" aria-hidden="true"><div class="img"></div><div class="bar" style="width:40%"></div><div class="bar" style="width:75%"></div><div class="bar" style="width:55%"></div></div></div><button class="rail-btn next" id="rnext" aria-label="Next products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
 </section>
 
+<section class="home-sec" aria-labelledby="bud-h">
+<span class="eyebrow-l">Shop by budget</span>
+<h2 id="bud-h">Great tech at every budget</h2>
+<p class="note" style="margin:0 0 20px">For you or as a gift.</p>
+<div class="budgets" id="budget">
+<a class="bcard b1" href="#shop" data-max="100000"><span class="bl">Everyday picks</span><span class="bp">Under UGX 100,000</span><span class="bd">Earbuds, power banks, chargers, kitchen tools and more</span><span class="cnt"></span><span class="bs">Shop <span class="ar" aria-hidden="true">→</span></span></a>
+<a class="bcard b2" href="#shop" data-max="250000"><span class="bl">Smart value</span><span class="bp">Under UGX 250,000</span><span class="bd">Headphones, speakers, smart watches and home gadgets</span><span class="cnt"></span><span class="bs">Shop <span class="ar" aria-hidden="true">→</span></span></a>
+<a class="bcard b3" href="#shop" data-max="500000"><span class="bl">Treat yourself</span><span class="bp">Under UGX 500,000</span><span class="bd">Phones, air fryers, microwaves and bigger appliances</span><span class="cnt"></span><span class="bs">Shop <span class="ar" aria-hidden="true">→</span></span></a>
+</div>
+</section>
+
 <section class="home-sec">
 <h2 style="margin-top:20px">Latest innovations</h2>
 <p class="note" style="margin:0 0 16px">Discover the newest tech gadgets.</p>
@@ -89,6 +100,7 @@
 <main id="v-shop" hidden><section class="shop"><div class="wrap">
 <h2>Shop</h2>
 <div class="chips" id="bchips" role="group" aria-label="Brand" hidden></div>
+<div class="chips" id="prchips" role="group" aria-label="Price"></div>
 <div class="chips" id="chips" role="group" aria-label="Categories"></div>
 <div class="grid" id="grid" aria-busy="true"><span class="sr-only">Loading products…</span><div class="card sk" aria-hidden="true"><div class="img"></div><div class="bar" style="width:40%"></div><div class="bar" style="width:75%"></div><div class="bar" style="width:55%"></div></div><div class="card sk" aria-hidden="true"><div class="img"></div><div class="bar" style="width:40%"></div><div class="bar" style="width:75%"></div><div class="bar" style="width:55%"></div></div><div class="card sk" aria-hidden="true"><div class="img"></div><div class="bar" style="width:40%"></div><div class="bar" style="width:75%"></div><div class="bar" style="width:55%"></div></div><div class="card sk" aria-hidden="true"><div class="img"></div><div class="bar" style="width:40%"></div><div class="bar" style="width:75%"></div><div class="bar" style="width:55%"></div></div><div class="card sk" aria-hidden="true"><div class="img"></div><div class="bar" style="width:40%"></div><div class="bar" style="width:75%"></div><div class="bar" style="width:55%"></div></div><div class="card sk" aria-hidden="true"><div class="img"></div><div class="bar" style="width:40%"></div><div class="bar" style="width:75%"></div><div class="bar" style="width:55%"></div></div><div class="card sk" aria-hidden="true"><div class="img"></div><div class="bar" style="width:40%"></div><div class="bar" style="width:75%"></div><div class="bar" style="width:55%"></div></div><div class="card sk" aria-hidden="true"><div class="img"></div><div class="bar" style="width:40%"></div><div class="bar" style="width:75%"></div><div class="bar" style="width:55%"></div></div></div>
 <p class="note">Prices are indicative and may change. We confirm the final price and stock on WhatsApp before you pay.</p>
@@ -159,7 +171,7 @@
 <main id="v-admin" hidden><div class="wrap page" style="max-width:960px" id="adminv"><p class="note">Loading…</p></div></main>
 <main id="v-page" hidden><div class="wrap page" id="page"></div></main>
 
-<footer><div class="flinks"><a href="#about">About us</a><a href="#shop">Our products</a><a href="#privacy">Privacy policy</a><a href="#terms">Terms &amp; conditions</a><a href="#support">Support</a></div>© 2026 Weng Gadgets. Products by itel. Pick up at itel Home Gulu, opposite Gulu Main Market.<div class="ver">Site version 21 Dec 2026 (a)</div></footer>
+<footer><div class="flinks"><a href="#about">About us</a><a href="#shop">Our products</a><a href="#privacy">Privacy policy</a><a href="#terms">Terms &amp; conditions</a><a href="#support">Support</a></div>© 2026 Weng Gadgets. Products by itel. Pick up at itel Home Gulu, opposite Gulu Main Market.<div class="ver">Site version 22 Dec 2026 (a)</div></footer>
 
 <div class="wa-wrap">
 <div class="wa-panel" id="wapanel" role="dialog" aria-label="Chat on WhatsApp" hidden>
